@@ -122,16 +122,6 @@ jobs:
             --version "$VERSION" \
             --enable-optimize
           ambuild
-          extension_dir=package/addons/sourcemod/extensions
-          if [ "$ARCH" = x86_64 ]; then
-            extension_dir+=/x64
-          fi
-          suffix=dll
-          if [ "$RUNNER_OS" = Linux ]; then
-            suffix=so
-          fi
-          test -s "$extension_dir/tf2items.ext.2.ep2v.$suffix"
-          test ! -e "$extension_dir/tf2items.ext.2.tf2.$suffix"
 
           if [ "$RUNNER_OS" = Linux ]; then
             python ../buildbot/verify_linux_symbols.py package

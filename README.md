@@ -23,14 +23,6 @@ with SourceMod 1.12 or 1.13 and Metamod:Source 1.12.
 Each archive contains both server architectures, the autoload marker, gamedata,
 the SourcePawn include, and the optional TF2Items Manager plugin.
 
-**Upgrading:** The distributed extension retains its traditional filename,
-`tf2items.ext.2.ep2v`, even though it is compiled against the modern TF2 SDK.
-This preserves compatibility with plugins compiled using the legacy filename.
-New plugins can use the generic `tf2items.ext` dependency in the included
-`tf2items.inc`. SourceMod resolves that name to the legacy filename on TF2.
-If you previously installed a `tf2items.ext.2.tf2` build, remove that copy from
-both extension directories before upgrading to avoid loading two versions.
-
 ## Using TF2Items in a plugin
 
 Add `#include <tf2items>` to your SourcePawn plugin. The include is installed
@@ -50,42 +42,44 @@ want to change using the `OVERRIDE_*` flags. Properties not selected by those
 flags retain their original values.
 
 This example sets the level of items with definition index 13 to 50 without
-changing the other item properties. It creates the override once and reuses it
-each time a matching item is given.
+changing the other item properties. It creates an override inside the callback
+and keeps track of the last handle it created so it can be freed later.
 
 ```sourcepawn
 #include <sourcemod>
 #include <tf2items>
 
-Handle g_ItemOverride;
-
-public void OnPluginStart()
-{
-    g_ItemOverride = TF2Items_CreateItem(OVERRIDE_ITEM_LEVEL);
-    TF2Items_SetLevel(g_ItemOverride, 50);
-}
+Handle g_LastOverride;
 
 public Action TF2Items_OnGiveNamedItem(int client, char[] classname,
                                       int itemDefIndex, Handle &item)
 {
+    // Release our previous override, even if we skip this item.
+    delete g_LastOverride;
+
     if (itemDefIndex != 13 || item != null)
         return Plugin_Continue;
 
-    item = g_ItemOverride;
+    g_LastOverride = TF2Items_CreateItem(OVERRIDE_ITEM_LEVEL);
+    TF2Items_SetLevel(g_LastOverride, 50);
+    item = g_LastOverride;
     return Plugin_Changed;
 }
 
 public void OnPluginEnd()
 {
-    delete g_ItemOverride;
+    delete g_LastOverride;
 }
 ```
 
 - To change attributes, use `OVERRIDE_ATTRIBUTES`,
   `TF2Items_SetNumAttributes`, and `TF2Items_SetAttribute`. Use
   `PRESERVE_ATTRIBUTES` if the original attributes should also be retained.
-- Supply the handle through the forward and keep it valid until the extension
-  has applied it. Delete handles when no longer needed.
+- TF2Items reads the override handle after the forward returns and does not
+  close it for you. Do not delete a newly created override before returning
+  `Plugin_Changed`. The example deletes its previous handle on the next call
+  (`delete` also sets it to `null`) and releases the last one on plugin unload.
+  Leave handles supplied by other plugins alone.
 - Use `TF2Items_OnGiveNamedItem_Post` to observe the generated item entity.
 - For advanced use, `TF2Items_GiveNamedItem` can generate an item directly.
   Provide a valid classname, item definition, quality, level, and attributes.
