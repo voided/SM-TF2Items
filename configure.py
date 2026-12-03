@@ -23,6 +23,8 @@ parser.options.add_argument('--manager-plugin', required=True,
                             help='Path to the compiled tf2items_manager.smx')
 parser.options.add_argument('--target', choices=['x86', 'x86_64'], default='x86',
                             help='Target architecture (defaults to x86)')
+parser.options.add_argument('--package-suffix', choices=['2.ep2v', '2.tf2'], default='2.ep2v',
+                            help='Packaged extension filename suffix (defaults to legacy 2.ep2v)')
 parser.options.add_argument('--version', type=release_version,
                             help='Version baked into the extension (defaults to product.version)')
 parser.options.add_argument('--enable-debug', action='store_true', help='Enable debug builds')

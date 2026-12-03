@@ -15,11 +15,16 @@ for folder, sources in files.items():
     for source in sources:
         builder.AddCopy(os.path.join(builder.sourcePath, source), folders[folder])
 
-extension_folder = folders['extensions']
+extension_folder = os.path.join(sm_folder, 'extensions')
 if TF2Items.cxx.target.arch == 'x86_64':
-    extension_folder = builder.AddFolder(os.path.join(sm_folder, 'extensions', 'x64'))
+    extension_folder = os.path.join(extension_folder, 'x64')
+    builder.AddFolder(extension_folder)
+
+# Compile and link against the modern TF2 SDK. Only the installed filename
+# changes, so plugins compiled with the legacy ep2v dependency still load.
+suffix = '.dll' if TF2Items.cxx.target.platform == 'windows' else '.so'
 for extension in TF2Items.extensions:
-    builder.AddCopy(extension.binary, extension_folder)
+    builder.AddCopy(extension.binary, os.path.join(extension_folder, TF2Items.package_name + suffix))
 
 manager_plugin = os.path.abspath(builder.options.manager_plugin)
 if not os.path.isfile(manager_plugin):

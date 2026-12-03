@@ -1,16 +1,16 @@
 import os
 
-# Keep the name used by existing compiled SourcePawn plugins.
-name = 'tf2items.ext.2.ep2v'
+tf2_sdk = SdkHelpers.sdks['tf2']
+name = 'tf2items.ext.' + tf2_sdk['extension']
 project = builder.LibraryProject(name)
-project.sources += ['extension.cpp', 'sdk/smsdk_ext.cpp']
+project.sources += ['extension.cpp', os.path.join(TF2Items.sm_root, 'public', 'smsdk_ext.cpp')]
 binary = project.Configure(TF2Items.cxx, name, TF2Items.tag)
 cxx = binary.compiler
 
 cxx.defines += ['SOURCEMOD_BUILD', 'SM_GENERATED_BUILD']
 for sdk in SdkHelpers.sdk_manifests:
     cxx.defines += ['SE_{}={}'.format(sdk['define'], sdk['code'])]
-SdkHelpers.configureCxx(builder, binary, SdkHelpers.sdks['tf2'])
+SdkHelpers.configureCxx(builder, binary, tf2_sdk)
 
 cxx.includes += [builder.currentSourcePath, os.path.join(builder.buildPath, builder.buildFolder)]
 cxx.cxxincludes += [
@@ -33,7 +33,7 @@ version_header = builder.AddOutputFile('version_auto.h', f'''#pragma once
 #define SM_FULL_VERSION SM_VERSION
 #define SM_BUILD_UNIQUEID SM_VERSION
 #define SM_FILE_VERSION {file_version}
-#define BINARY_NAME "{name}.dll"
+#define BINARY_NAME "{TF2Items.package_name}.dll"
 '''.encode('utf-8'))
 cxx.sourcedeps += [version_header]
 
