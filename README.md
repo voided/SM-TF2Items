@@ -23,11 +23,13 @@ with SourceMod 1.12 or 1.13 and Metamod:Source 1.12.
 Each archive contains both server architectures, the autoload marker, gamedata,
 the SourcePawn include, and the optional TF2Items Manager plugin.
 
-**Upgrading:** The extension is now named `tf2items.ext.2.tf2`. Remove older
-`tf2items.ext.2.ep2v` or other outdated TF2Items binaries from both
-`addons/sourcemod/extensions/` and its `x64/` subdirectory before installing.
-Recompile plugins with the included `tf2items.inc` so they reference the
-extension by its current generic name, `tf2items.ext`.
+**Upgrading:** The distributed extension retains its traditional filename,
+`tf2items.ext.2.ep2v`, even though it is compiled against the modern TF2 SDK.
+This preserves compatibility with plugins compiled using the legacy filename.
+New plugins can use the generic `tf2items.ext` dependency in the included
+`tf2items.inc`. SourceMod resolves that name to the legacy filename on TF2.
+If you previously installed a `tf2items.ext.2.tf2` build, remove that copy from
+both extension directories before upgrading to avoid loading two versions.
 
 ## Using TF2Items in a plugin
 
@@ -131,6 +133,9 @@ Use the SourcePawn compiler matching the target SourceMod version, and
 `--target x86` for a 32-bit build. The installation tree is written to
 `build/package/addons`. The [CI workflow](.github/workflows/ci.yml) shows the
 complete build and packaging process for both operating systems.
+The output package defaults to the legacy filename; pass
+`--package-suffix 2.tf2` to override only the packaged name for local testing.
+The SDK and engine definitions remain TF2 in either case.
 
 AMBuild compiles SourceMod's upstream SDK implementation. Linux builds hide
 C++ runtime exports; run `python3 buildbot/verify_linux_symbols.py build/package`

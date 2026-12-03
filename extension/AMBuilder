@@ -33,7 +33,7 @@ version_header = builder.AddOutputFile('version_auto.h', f'''#pragma once
 #define SM_FULL_VERSION SM_VERSION
 #define SM_BUILD_UNIQUEID SM_VERSION
 #define SM_FILE_VERSION {file_version}
-#define BINARY_NAME "{name}.dll"
+#define BINARY_NAME "{TF2Items.package_name}.dll"
 '''.encode('utf-8'))
 cxx.sourcedeps += [version_header]
 

@@ -7,6 +7,7 @@ class TF2ItemsConfig:
         self.sdk_root = os.path.abspath(builder.options.hl2sdk_path)
         self.cxx = builder.DetectCxx(target_arch=builder.options.target)
         self.extensions = []
+        self.package_name = 'tf2items.ext.' + builder.options.package_suffix
 
         if self.cxx.target.platform not in ('linux', 'windows'):
             raise Exception('TF2Items supports Linux and Windows.')
