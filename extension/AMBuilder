@@ -3,7 +3,7 @@ import os
 tf2_sdk = SdkHelpers.sdks['tf2']
 name = 'tf2items.ext.' + tf2_sdk['extension']
 project = builder.LibraryProject(name)
-project.sources += ['extension.cpp', 'sdk/smsdk_ext.cpp']
+project.sources += ['extension.cpp', os.path.join(TF2Items.sm_root, 'public', 'smsdk_ext.cpp')]
 binary = project.Configure(TF2Items.cxx, name, TF2Items.tag)
 cxx = binary.compiler
 

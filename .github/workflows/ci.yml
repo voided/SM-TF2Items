@@ -48,22 +48,18 @@ jobs:
             os_name: linux
             arch: x86
             container: ghcr.io/alliedmodders/build-containers/debian11-clang22:latest
-            python: python3
           - runner: ubuntu-latest
             os_name: linux
             arch: x86_64
             container: ghcr.io/alliedmodders/build-containers/debian11-clang22:latest
-            python: python3
           - runner: windows-latest
             os_name: windows
             arch: x86
             msvc_arch: x86
-            python: python
           - runner: windows-latest
             os_name: windows
             arch: x86_64
             msvc_arch: amd64
-            python: python
 
     steps:
       - name: Checkout
@@ -108,15 +104,16 @@ jobs:
         shell: bash
         env:
           ARCH: ${{ matrix.target.arch }}
-          PYTHON: ${{ matrix.target.python }}
           VERSION: ${{ needs.version.outputs.version }}
         run: |
           if [ "$RUNNER_OS" = Linux ]; then
             export CC=clang-22 CXX=clang++-22
+            # Debian 11 still maps python to Python 2.
+            ln -sf "$(command -v python3)" /usr/local/bin/python
           fi
           mkdir build
           cd build
-          "$PYTHON" ../configure.py \
+          python ../configure.py \
             --sm-path ../sourcemod \
             --mms-path ../mmsource \
             --hl2sdk-path ../hl2sdk-tf2 \
@@ -125,6 +122,10 @@ jobs:
             --version "$VERSION" \
             --enable-optimize
           ambuild
+
+          if [ "$RUNNER_OS" = Linux ]; then
+            python ../buildbot/verify_linux_symbols.py package
+          fi
 
       - name: Upload package artifact
         uses: actions/upload-artifact@v7

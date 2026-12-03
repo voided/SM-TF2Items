@@ -30,7 +30,7 @@
 #define _INCLUDE_SOURCEMOD_EXTENSION_CONFIG_H_
 
 /**
- * @file smsdk_config.hpp
+ * @file smsdk_config.h
  * @brief Contains macros for configuring basic extension information.
  */
  
@@ -76,5 +76,6 @@
 //#define SMEXT_ENABLE_USERMSGS
 //#define SMEXT_ENABLE_TRANSLATOR
 //#define SMEXT_ENABLE_NINVOKE
+#define SMEXT_DISABLE_STDCPP_OVERLOADS
 
 #endif // _INCLUDE_SOURCEMOD_EXTENSION_CONFIG_H_

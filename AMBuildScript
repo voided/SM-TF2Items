@@ -21,6 +21,11 @@ class TF2ItemsConfig:
     def configure_cxx(self):
         cxx = self.cxx
         if cxx.like('gcc'):
+            if cxx.target.platform == 'linux':
+                if cxx.family != 'clang' or cxx.version < 'clang-18':
+                    raise ValueError('Linux extensions require Clang 18 or later to hide global new/delete operators.')
+                cxx.cxxflags += ['-fvisibility-global-new-delete=force-hidden']
+                cxx.linkflags += ['-Wl,--exclude-libs,ALL']
             cxx.defines += ['HAVE_STDINT_H']
             cxx.cflags += ['-pipe', '-fno-strict-aliasing', '-fvisibility=hidden']
             cxx.cxxflags += [
@@ -54,6 +59,7 @@ TF2Items = TF2ItemsConfig()
 SdkHelpers = builder.Eval(os.path.join(TF2Items.sm_root, 'hl2sdk-manifests', 'SdkHelpers.ambuild'),
                           {'Project': 'sm-extension'})
 SdkHelpers.find_sdk_path = lambda _: TF2Items.sdk_root
+# SDK discovery clones the compiler flags to build static libraries.
 SdkHelpers.findSdks(builder, [TF2Items.cxx], ['tf2'])
 
 builder.Build('extension/AMBuilder', {'TF2Items': TF2Items, 'SdkHelpers': SdkHelpers})
